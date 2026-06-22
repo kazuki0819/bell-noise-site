@@ -3,13 +3,13 @@
 //
 // 必要な環境変数 (Vercel > Settings > Environment Variables):
 //   RESEND_API_KEY  … Resend の API キー (必須)
-//   CONTACT_TO      … 通知先メール (既定: kazuki@bell-noise.com)
+//   CONTACT_TO      … 通知先メール (既定: info@bell-noise.com)
 //   CONTACT_FROM    … 送信元メール (既定: Bell-Noise <onboarding@resend.dev>)
 //                     ※ 独自ドメインをResendで認証したら form@bell-noise.com 等に変更
 //
 // 拡張ポイント: 下の「// [拡張]」コメント箇所に、DB保存・CRM連携・Slack通知などを追加できます。
 
-const TO = process.env.CONTACT_TO || "kazuki@bell-noise.com";
+const TO = process.env.CONTACT_TO || "info@bell-noise.com";
 const FROM = process.env.CONTACT_FROM || "Bell-Noise <onboarding@resend.dev>";
 
 function isEmail(v) {

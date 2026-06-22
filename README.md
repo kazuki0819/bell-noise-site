@@ -50,7 +50,7 @@ git push -u origin main
 ## お問い合わせフォーム（Web送信／Resend）
 
 フォームは `api/contact.js`（Vercel サーバーレス関数）が受け取り、Resend 経由で
-`kazuki@bell-noise.com` に通知メールを送ります。動かすには以下の設定が必要です。
+`info@bell-noise.com` に通知メールを送ります。動かすには以下の設定が必要です。
 
 ### 1. Resend に登録して API キーを取得
 1. https://resend.com にアクセスして登録（GitHub アカウントで可）
@@ -70,7 +70,7 @@ Vercel プロジェクト → Settings → Environment Variables に追加（値
 | 変数名 | 値 | 必須 |
 |---|---|---|
 | `RESEND_API_KEY` | Resend の API キー（`re_…`） | ✅ |
-| `CONTACT_TO` | 通知先。既定 `kazuki@bell-noise.com` | 任意 |
+| `CONTACT_TO` | 通知先。既定 `info@bell-noise.com` | 任意 |
 | `CONTACT_FROM` | 送信元。例 `Bell-Noise <form@bell-noise.com>`（ドメイン認証後） | 任意 |
 
 設定後、再デプロイ（または次の push）で反映されます。
@@ -82,7 +82,7 @@ Supabase）、顧客管理（CRM）連携、Slack/LINE 通知、自動返信メ�
 ## カスタマイズのヒント
 - 色味：`index.html` 上部の `:root` 内 `--accent`（メインのアクセント色）を変えると全体の印象が変わります。
 - 事業内容の文言：`<section id="services">` 内の各カードを編集。
-- 連絡先：表示メールは `kazuki@bell-noise.com`。変更する場合は `index.html` と `api/contact.js` の該当箇所を置換。
+- 連絡先：表示メールは `info@bell-noise.com`。変更する場合は `index.html` と `api/contact.js` の該当箇所を置換。
 
 ## 独自ドメインを使いたい場合
 Vercel のプロジェクト → Settings → Domains から `bell-noise.com` を追加します。
