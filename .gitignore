@@ -2,3 +2,6 @@
 .vercel
 node_modules
 *.log
+
+# 内部向け引き継ぎ資料（公開リポジトリに上げない）
+HANDOFF_Bell-Noise.md
