@@ -149,6 +149,11 @@
     box-shadow:0 0 0 3px rgba(70,230,208,.12)}
   form .btn-primary{width:100%;justify-content:center;margin-top:6px}
   .form-note{font-size:12.5px;color:var(--muted);margin-top:16px;text-align:center}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .form-status{font-size:13.5px;margin-top:16px;text-align:center;min-height:1.2em;transition:.2s}
+  .form-status.ok{color:var(--accent)}
+  .form-status.err{color:#ff7a7a}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 
   /* Footer */
   footer{border-top:1px solid var(--line);padding:46px 0;margin-top:40px}
@@ -285,12 +290,12 @@
         <span class="sec-tag">Contact</span>
         <h3 style="margin-top:16px">お問い合わせ</h3>
         <p>映像・AI・オーダースーツに関するご相談、お見積もりなど、お気軽にご連絡ください。フォームまたはメールから承ります。</p>
-        <a class="mail-line" href="mailto:kazuhana2014@gmail.com">
+        <a class="mail-line" href="mailto:kazuki@bell-noise.com">
           <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-          kazuhana2014@gmail.com
+          kazuki@bell-noise.com
         </a>
       </div>
-      <form id="contactForm" action="https://formspree.io/f/your-form-id" method="POST">
+      <form id="contactForm" action="/api/contact" method="POST" novalidate>
         <div class="field">
           <label for="name">お名前</label>
           <input type="text" id="name" name="name" placeholder="山田 太郎" required />
@@ -307,10 +312,15 @@
           <label for="message">メッセージ</label>
           <textarea id="message" name="message" rows="5" placeholder="ご相談内容をご記入ください" required></textarea>
         </div>
-        <button type="submit" class="btn btn-primary">送信する
+        <!-- スパム対策(ハニーポット): 通常ユーザーには見えません -->
+        <div class="hp" aria-hidden="true">
+          <label for="company">会社名（入力しないでください）</label>
+          <input type="text" id="company" name="company" tabindex="-1" autocomplete="off" />
+        </div>
+        <button type="submit" id="submitBtn" class="btn btn-primary">送信する
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
         </button>
-        <p class="form-note">送信ボタンを押すと、ご利用のメールソフトが起動します。</p>
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -351,14 +361,57 @@
   }, { threshold:.14 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  // contact form -> mailto fallback (no backend needed)
+  // contact form -> Vercel API (/api/contact) で Web 送信
   const form = document.getElementById('contactForm');
-  form.addEventListener('submit', e => {
+  const statusEl = document.getElementById('formStatus');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function setStatus(msg, type) {
+    statusEl.textContent = msg;
+    statusEl.className = 'form-status' + (type ? ' ' + type : '');
+  }
+
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const f = new FormData(form);
-    const body = `お名前: ${f.get('name')}%0D%0Aメール: ${f.get('email')}%0D%0A種類: ${f.get('subject')||'-'}%0D%0A%0D%0A${(f.get('message')||'').replace(/\n/g,'%0D%0A')}`;
-    const subj = encodeURIComponent('【お問い合わせ】' + (f.get('subject') || 'Bell-Noise'));
-    window.location.href = `mailto:kazuhana2014@gmail.com?subject=${subj}&body=${body}`;
+    const name = (f.get('name') || '').toString().trim();
+    const email = (f.get('email') || '').toString().trim();
+    const message = (f.get('message') || '').toString().trim();
+
+    if (!name || !email || !message) {
+      setStatus('お名前・メールアドレス・メッセージをご記入ください。', 'err');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setStatus('メールアドレスの形式をご確認ください。', 'err');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    setStatus('送信中…', '');
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name, email, message,
+          subject: (f.get('subject') || '').toString().trim(),
+          company: (f.get('company') || '').toString().trim()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        form.reset();
+        setStatus('送信しました。お問い合わせありがとうございます。折り返しご連絡いたします。', 'ok');
+      } else {
+        setStatus(data.error || '送信に失敗しました。時間をおいて再度お試しください。', 'err');
+      }
+    } catch (err) {
+      setStatus('通信エラーが発生しました。電波状況をご確認のうえ再度お試しください。', 'err');
+    } finally {
+      submitBtn.disabled = false;
+    }
   });
 </script>
 </body>

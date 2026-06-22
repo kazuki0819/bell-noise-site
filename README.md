@@ -47,11 +47,44 @@ git push -u origin main
 
 ---
 
+## お問い合わせフォーム（Web送信／Resend）
+
+フォームは `api/contact.js`（Vercel サーバーレス関数）が受け取り、Resend 経由で
+`kazuki@bell-noise.com` に通知メールを送ります。動かすには以下の設定が必要です。
+
+### 1. Resend に登録して API キーを取得
+1. https://resend.com にアクセスして登録（GitHub アカウントで可）
+2. ダッシュボード → 「API Keys」→ 「Create API Key」でキーを作成し、控える
+   （`re_xxxxxxxx` の形。**この値は秘密**。第三者に共有しない）
+
+### 2.（推奨）独自ドメインを Resend で認証
+- ダッシュボード → 「Domains」→ 「Add Domain」で `bell-noise.com` を追加
+- 表示される DNS レコード（SPF/DKIM 等）を **エックスサーバーの DNS設定** に追加
+- 認証が完了すると、送信元を `form@bell-noise.com` などに設定できます
+- ※ 認証前でも、テスト用の送信元 `onboarding@resend.dev` から
+  「自分の Resend 登録メール宛」に送る範囲では動作確認できます
+
+### 3. Vercel に環境変数を設定
+Vercel プロジェクト → Settings → Environment Variables に追加（値の入力はご自身で）:
+
+| 変数名 | 値 | 必須 |
+|---|---|---|
+| `RESEND_API_KEY` | Resend の API キー（`re_…`） | ✅ |
+| `CONTACT_TO` | 通知先。既定 `kazuki@bell-noise.com` | 任意 |
+| `CONTACT_FROM` | 送信元。例 `Bell-Noise <form@bell-noise.com>`（ドメイン認証後） | 任意 |
+
+設定後、再デプロイ（または次の push）で反映されます。
+
+### 拡張のヒント
+`api/contact.js` 内の `// [拡張]` コメント箇所に、データベース保存（Vercel Postgres /
+Supabase）、顧客管理（CRM）連携、Slack/LINE 通知、自動返信メールなどを追加できます。
+
 ## カスタマイズのヒント
 - 色味：`index.html` 上部の `:root` 内 `--accent`（メインのアクセント色）を変えると全体の印象が変わります。
 - 事業内容の文言：`<section id="services">` 内の各カードを編集。
-- 連絡先：`kazuhana2014@gmail.com` を別アドレスにしたい場合は全体を置換。
-- お問い合わせフォーム：現在は送信時にメールソフトが起動する方式です。Web上で受信したい場合は Formspree 等のフォームサービスの登録URLを `<form action="...">` に設定してください。
+- 連絡先：表示メールは `kazuki@bell-noise.com`。変更する場合は `index.html` と `api/contact.js` の該当箇所を置換。
 
 ## 独自ドメインを使いたい場合
-Vercel のプロジェクト → Settings → Domains から、取得済みドメインを追加できます。
+Vercel のプロジェクト → Settings → Domains から `bell-noise.com` を追加します。
+現在ドメインのDNSはエックスサーバー管理なので、Vercel が指定する DNS レコード
+（A または CNAME）をエックスサーバー側に設定します。メール（MX）はそのままで影響しません。
