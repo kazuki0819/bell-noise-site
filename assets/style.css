@@ -34,19 +34,21 @@ a{color:inherit}
 .menu a:hover,.menu a[aria-current]{border-color:var(--ai);color:var(--ai)}
 .menu-btn{display:none}
 
-/* トップの映像 */
+/* トップの映像: 撮影現場 → 工場の手元 → オフィス の3カット。
+   文字は左下に置き、左下からだけ影を落として、明るいカットでも読めるようにしています。 */
 .hero{position:relative;height:calc(100svh - 76px);min-height:460px;max-height:1080px;overflow:hidden;background:#34302b;color:#fff}
 .hero-move{position:absolute;inset:0}
-.hero-move img,.hero-move video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.hero-move video{opacity:0;transition:opacity 1.2s}
+.hero-move img,.hero-move video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.hero-move video{opacity:0;transition:opacity 1.4s ease}
 .hero-move video.on{opacity:1}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:50%;background:radial-gradient(ellipse 62% 120% at 0 100%,rgba(20,15,11,.82),transparent),linear-gradient(transparent,rgba(24,18,13,.62));pointer-events:none}
-.hero-text{position:absolute;z-index:2;left:var(--side);bottom:clamp(34px,6vh,64px);line-height:1.8}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:radial-gradient(ellipse 74% 130% at 0 108%,rgba(18,14,10,.86),rgba(18,14,10,.34) 52%,transparent 76%),linear-gradient(transparent 34%,rgba(22,17,12,.52));pointer-events:none}
+.hero-text{position:absolute;z-index:2;left:var(--side);bottom:clamp(34px,6vh,64px);line-height:1.8;text-shadow:0 1px 14px rgba(10,8,6,.55)}
 .hero-name{font-size:14px;letter-spacing:.08em}
-.hero-name .en{font-size:22px;letter-spacing:.04em;margin-right:.7em}
-.hero-word{font-size:14px;letter-spacing:.14em;margin-top:6px}
-.hero-btn{position:absolute;z-index:2;right:var(--side);bottom:clamp(34px,6vh,64px);background:none;border:0;border-bottom:1px solid rgba(255,255,255,.6);color:#fff;font:400 12px/1.8 var(--jp);letter-spacing:.06em;padding:6px 0;cursor:pointer}
+.hero-name .en{font-size:clamp(22px,2.2vw,30px);letter-spacing:.04em;margin-right:.7em}
+.hero-word{font-size:clamp(14px,1.25vw,16px);letter-spacing:.16em;margin-top:8px}
+.hero-btn{position:absolute;z-index:2;right:var(--side);bottom:clamp(34px,6vh,64px);background:none;border:0;border-bottom:1px solid rgba(255,255,255,.65);color:#fff;font:400 12px/1.8 var(--jp);letter-spacing:.06em;padding:6px 0;cursor:pointer;text-shadow:0 1px 10px rgba(10,8,6,.6)}
 .hero-btn:focus-visible{outline-color:#fff}
+@media (prefers-reduced-motion:reduce){.hero-move video{transition:none}}
 .caption{font-size:12px;line-height:1.8;color:var(--soft)}
 .hero-cap{padding:10px var(--side) 0;text-align:right}
 
@@ -225,6 +227,8 @@ main:has(>.band:last-child)+footer{margin-top:0;border-top:0}
   html{scroll-padding-top:76px}
   .top-in{height:62px}
   .hero{height:calc(86svh - 62px)}
+  /* スマホ用映像はカメラマン側を中心に切り取ってあるので、左寄せで見せます */
+  .hero-move img,.hero-move video{object-position:38% 42%}
   .hero-text{right:var(--side)}
   .hero-btn{bottom:auto;top:18px}
   .hero-name .en{display:block}

@@ -17,11 +17,15 @@
   const video = document.getElementById('heroVideo'), btn = document.getElementById('heroBtn');
   if (!video) return;
   const label = () => { btn.textContent = video.paused ? '映像を動かす' : '映像を止める'; };
+  let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches; // 動かしたいかどうか（本人の操作が優先）
   const play = () => video.play().then(() => video.classList.add('on')).catch(() => {}).finally(() => { btn.hidden = false; label(); });
-  btn.addEventListener('click', () => { if (video.paused) play(); else { video.pause(); label(); } });
+  btn.addEventListener('click', () => { wanted = video.paused; if (wanted) play(); else { video.pause(); label(); } });
   // 動きを減らす設定の方には、止めたまま見せる
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = false; label(); }
-  else play();
+  if (wanted) play(); else { btn.hidden = false; label(); }
+  // 画面の外や別のタブでは止めて、戻ったら続きから動かす（電池と通信の節約）
+  const sync = visible => { if (!wanted) return; if (visible && video.paused) play(); else if (!visible && !video.paused) { video.pause(); label(); } };
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => sync(es[0].isIntersecting), { threshold: .12 }).observe(video);
+  document.addEventListener('visibilitychange', () => sync(!document.hidden));
 })();
 
 // ---- お問い合わせフォーム ----
