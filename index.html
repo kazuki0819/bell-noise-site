@@ -1,418 +1,224 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Bell-Noise｜映像制作・AIシステム開発・オーダースーツ</title>
-<meta name="description" content="Bell-Noise（ベルノイズ）は、映像制作・AIシステム開発／企業導入サポート・オーダースーツ販売を手がける個人事業です。" />
-<meta property="og:title" content="Bell-Noise" />
-<meta property="og:description" content="映像制作・AIシステム開発・オーダースーツ。3つの専門領域で、表現と技術と装いを。" />
-<meta property="og:type" content="website" />
-<meta name="theme-color" content="#0a0c12" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
-<style>
-  :root{
-    --bg:#0a0c12;
-    --bg-2:#0e1119;
-    --panel:#11151f;
-    --line:rgba(255,255,255,.08);
-    --text:#e7ecf5;
-    --muted:#8b94a7;
-    --accent:#46e6d0;
-    --accent-2:#5b8bff;
-    --glow:rgba(70,230,208,.35);
-    --maxw:1160px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:"Inter","Noto Sans JP",system-ui,sans-serif;
-    line-height:1.75;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  a{color:inherit;text-decoration:none}
-  ::selection{background:var(--accent);color:#05231f}
-
-  /* Background ambience */
-  .bg-fx{position:fixed;inset:0;z-index:-1;overflow:hidden}
-  .bg-fx::before,.bg-fx::after{
-    content:"";position:absolute;border-radius:50%;filter:blur(120px);opacity:.35
-  }
-  .bg-fx::before{width:46vw;height:46vw;background:var(--accent);top:-12vw;right:-8vw}
-  .bg-fx::after{width:42vw;height:42vw;background:var(--accent-2);bottom:-14vw;left:-10vw;opacity:.28}
-  .grid-lines{position:fixed;inset:0;z-index:-1;
-    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-    background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%);opacity:.5}
-
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-
-  /* Header */
-  header{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(10px);
-    background:rgba(10,12,18,.6);border-bottom:1px solid transparent;transition:.3s}
-  header.scrolled{border-bottom:1px solid var(--line);background:rgba(10,12,18,.85)}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:72px}
-  .brand{display:flex;align-items:center;gap:11px;font-family:"Syncopate",sans-serif;
-    font-weight:700;letter-spacing:.12em;font-size:15px}
-  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);
-    box-shadow:0 0 14px 2px var(--glow)}
-  .nav-links{display:flex;gap:32px;align-items:center}
-  .nav-links a{color:var(--muted);font-size:14px;font-weight:500;transition:.2s;letter-spacing:.02em}
-  .nav-links a:hover{color:var(--text)}
-  .nav-cta{border:1px solid var(--line);padding:9px 18px;border-radius:999px;
-    color:var(--text)!important;transition:.25s}
-  .nav-cta:hover{border-color:var(--accent);color:var(--accent)!important;box-shadow:0 0 20px -6px var(--glow)}
-  .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
-  .burger span{width:24px;height:2px;background:var(--text);transition:.3s}
-
-  /* Hero */
-  .hero{min-height:100vh;display:flex;align-items:center;position:relative;padding:120px 0 80px}
-  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;letter-spacing:.22em;
-    text-transform:uppercase;color:var(--accent);margin-bottom:26px;font-weight:600}
-  .eyebrow::before{content:"";width:30px;height:1px;background:var(--accent)}
-  .hero h1{font-family:"Syncopate",sans-serif;font-weight:700;
-    font-size:clamp(40px,8.5vw,92px);line-height:1.02;letter-spacing:.02em;margin-bottom:8px}
-  .hero h1 .ghost{color:transparent;-webkit-text-stroke:1px var(--muted);opacity:.55}
-  .hero .lead{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:620px;margin:28px 0 38px;font-weight:300}
-  .hero .lead b{color:var(--text);font-weight:500}
-  .hero-actions{display:flex;gap:16px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:999px;
-    font-weight:600;font-size:14.5px;letter-spacing:.02em;transition:.28s;cursor:pointer;border:none}
-  .btn-primary{background:linear-gradient(120deg,var(--accent),var(--accent-2));color:#05161a;
-    box-shadow:0 10px 40px -12px var(--glow)}
-  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 50px -12px var(--glow)}
-  .btn-ghost{border:1px solid var(--line);color:var(--text)}
-  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-  .hero-meta{display:flex;gap:38px;margin-top:64px;flex-wrap:wrap}
-  .hero-meta .item .n{font-family:"Syncopate",sans-serif;font-size:24px;color:var(--text)}
-  .hero-meta .item .l{font-size:12.5px;color:var(--muted);letter-spacing:.05em;margin-top:4px}
-
-  /* Section common */
-  section{padding:110px 0;position:relative}
-  .sec-head{margin-bottom:60px;max-width:680px}
-  .sec-tag{font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600}
-  .sec-head h2{font-size:clamp(28px,4.5vw,44px);font-weight:700;margin-top:16px;line-height:1.18;letter-spacing:.01em}
-  .sec-head p{color:var(--muted);margin-top:18px;font-weight:300;font-size:16px}
-
-  /* Services */
-  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:38px 32px;
-    position:relative;overflow:hidden;transition:.35s}
-  .card::before{content:"";position:absolute;inset:0;
-    background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(70,230,208,.10),transparent 60%);
-    opacity:0;transition:.4s}
-  .card:hover{border-color:rgba(70,230,208,.4);transform:translateY(-6px)}
-  .card:hover::before{opacity:1}
-  .card .num{font-family:"Syncopate",sans-serif;font-size:13px;color:var(--accent);letter-spacing:.1em}
-  .card .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;margin:22px 0 24px;
-    background:rgba(70,230,208,.10);border:1px solid rgba(70,230,208,.25)}
-  .card .ico svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.6}
-  .card h3{font-size:21px;font-weight:700;margin-bottom:14px}
-  .card p{color:var(--muted);font-size:14.5px;font-weight:300}
-  .card ul{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:9px}
-  .card ul li{font-size:13.5px;color:var(--text);padding-left:20px;position:relative}
-  .card ul li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:50%;
-    background:var(--accent);box-shadow:0 0 8px var(--glow)}
-
-  /* About */
-  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-  .about-grid p{color:var(--muted);font-weight:300;margin-bottom:18px}
-  .about-grid p b{color:var(--text);font-weight:500}
-  .about-visual{aspect-ratio:1/1;border-radius:24px;border:1px solid var(--line);
-    background:linear-gradient(150deg,var(--bg-2),var(--panel));position:relative;overflow:hidden;display:grid;place-items:center}
-  .about-visual .ring{position:absolute;border:1px solid rgba(70,230,208,.18);border-radius:50%}
-  .about-visual .r1{width:78%;height:78%}
-  .about-visual .r2{width:54%;height:54%;border-color:rgba(91,139,255,.2)}
-  .about-visual .r3{width:30%;height:30%;border-color:rgba(70,230,208,.3)}
-  .about-visual .mark{font-family:"Syncopate",sans-serif;font-weight:700;font-size:clamp(20px,3vw,30px);
-    color:var(--text);z-index:2;text-align:center;letter-spacing:.08em}
-  .about-visual .mark span{display:block;font-size:11px;color:var(--accent);letter-spacing:.3em;margin-top:8px}
-
-  /* Contact */
-  .contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px}
-  .contact-info h3{font-size:24px;margin-bottom:18px}
-  .contact-info p{color:var(--muted);font-weight:300;margin-bottom:30px}
-  .mail-line{display:inline-flex;align-items:center;gap:12px;padding:16px 22px;border:1px solid var(--line);
-    border-radius:14px;background:var(--panel);transition:.25s;font-weight:500}
-  .mail-line:hover{border-color:var(--accent);color:var(--accent)}
-  .mail-line svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.6}
-  form{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:36px}
-  .field{margin-bottom:20px}
-  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:9px;letter-spacing:.03em}
-  .field input,.field textarea{width:100%;background:var(--bg-2);border:1px solid var(--line);
-    border-radius:11px;padding:14px 16px;color:var(--text);font-family:inherit;font-size:15px;transition:.2s;resize:vertical}
-  .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);
-    box-shadow:0 0 0 3px rgba(70,230,208,.12)}
-  form .btn-primary{width:100%;justify-content:center;margin-top:6px}
-  .form-note{font-size:12.5px;color:var(--muted);margin-top:16px;text-align:center}
-  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .form-status{font-size:13.5px;margin-top:16px;text-align:center;min-height:1.2em;transition:.2s}
-  .form-status.ok{color:var(--accent)}
-  .form-status.err{color:#ff7a7a}
-  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
-
-  /* Footer */
-  footer{border-top:1px solid var(--line);padding:46px 0;margin-top:40px}
-  .foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-  .foot .brand{font-size:13px}
-  .foot small{color:var(--muted);font-size:12.5px}
-
-  .reveal{opacity:0;transform:translateY(28px);transition:.7s cubic-bezier(.2,.7,.2,1)}
-  .reveal.in{opacity:1;transform:none}
-
-  @media(max-width:900px){
-    .services{grid-template-columns:1fr}
-    .about-grid,.contact-grid{grid-template-columns:1fr;gap:40px}
-    .about-visual{max-width:360px;margin:0 auto;width:100%}
-    .nav-links{position:fixed;inset:72px 0 auto 0;background:rgba(10,12,18,.97);flex-direction:column;
-      padding:30px 24px;gap:22px;border-bottom:1px solid var(--line);transform:translateY(-130%);transition:.35s;align-items:flex-start}
-    .nav-links.open{transform:none}
-    .burger{display:flex}
-  }
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell-Noise（ベル・ノイズ）｜動画制作・AIシステム開発</title>
+<meta name="description" content="会社の困りごとを、動画制作とAIシステム開発で解いていきます。採用動画、企業紹介、YouTube運用から、注文や勤怠など社内の業務システムまで、ご相談から納品まで同じ担当が伺います。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="Bell-Noise（ベル・ノイズ）">
+<meta property="og:title" content="Bell-Noise（ベル・ノイズ）｜動画制作・AIシステム開発">
+<meta property="og:description" content="会社の困りごとを、動画制作とAIシステム開発で解いていきます。採用動画、企業紹介、YouTube運用から、注文や勤怠など社内の業務システムまで、ご相談から納品まで同じ担当が伺います。">
+<meta property="og:image" content="https://bell-noise-site.vercel.app/assets/og.png">
+<meta property="og:url" content="https://bell-noise-site.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bell-noise-site.vercel.app/">
+<meta name="theme-color" content="#fdfcfa">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Bell-Noise","alternateName":"ベル・ノイズ","url":"https://bell-noise-site.vercel.app/","email":"info@bell-noise.com","address":{"@type":"PostalAddress","addressRegion":"栃木県","addressLocality":"宇都宮市","addressCountry":"JP"},"founder":{"@type":"Person","name":"川西 一樹"},"knowsAbout":["動画制作","AIシステム開発"]}
+</script>
 </head>
 <body>
-<div class="bg-fx"></div>
-<div class="grid-lines"></div>
-
-<header id="hd">
-  <div class="wrap nav">
-    <a href="#top" class="brand"><span class="dot"></span>BELL-NOISE</a>
-    <nav class="nav-links" id="menu">
-      <a href="#services">Services</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-      <a href="#contact" class="nav-cta">お問い合わせ</a>
+<a class="skip" href="#main">本文へ移動</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="/">Bell-Noise</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">メニュー</button>
+    <nav class="menu" id="menu" aria-label="メインメニュー">
+      <a href="/video">動画制作</a>
+      <a href="/ai-system">AIシステム開発</a>
+      <a href="/works">制作実績</a>
+      <a href="/#price">料金</a>
+      <a href="/#profile">プロフィール</a>
+      <a href="/#contact">お問い合わせ</a>
     </nav>
-    <div class="burger" id="burger"><span></span><span></span><span></span></div>
   </div>
 </header>
 
-<main id="top">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap">
-      <span class="eyebrow">Creative × Technology × Craft</span>
-      <h1>BELL<span class="ghost">—</span>NOISE</h1>
-      <p class="lead">映像で<b>伝え</b>、AIで<b>動かし</b>、一着で<b>装う</b>。<br>
-        Bell-Noiseは、表現・技術・仕立ての3つの専門領域を横断する個人事業です。</p>
-      <div class="hero-actions">
-        <a href="#services" class="btn btn-primary">事業を見る
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <a href="#contact" class="btn btn-ghost">お問い合わせ</a>
-      </div>
-      <div class="hero-meta">
-        <div class="item"><div class="n">03</div><div class="l">Core Services</div></div>
-        <div class="item"><div class="n">映像</div><div class="l">Video Production</div></div>
-        <div class="item"><div class="n">AI</div><div class="l">System Development</div></div>
-        <div class="item"><div class="n">Suit</div><div class="l">Order Tailoring</div></div>
+<main id="main">
+<section class="hero" aria-label="Bell-Noise（ベル・ノイズ）">
+    <div class="hero-move">
+      <picture>
+        <source media="(max-width:760px)" srcset="/assets/img/top-sp.jpg">
+        <img src="/assets/img/top.jpg" width="1920" height="1080" alt="" fetchpriority="high">
+      </picture>
+      <video id="heroVideo" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
+        <source src="/assets/top-sp.mp4" type="video/mp4" media="(max-width:760px)">
+        <source src="/assets/top.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="hero-text">
+      <p class="hero-name"><span class="en">Bell-Noise</span>ベル・ノイズ</p>
+      <p class="hero-word">元ヘリ操縦士、撮ります。</p>
+    </div>
+    <button class="hero-btn" id="heroBtn" type="button" hidden>映像を止める</button>
+  </section>
+  <p class="caption hero-cap">雰囲気をお伝えするための生成映像です。制作実績ではありません。</p>
+
+  <section class="sec say">
+    <h1><span class="nb">会社の困りごとを、</span><br><span class="nb">動画制作と</span><span class="nb">AIシステム開発で</span><br><span class="nb">解いていきます。</span></h1>
+    <div class="lead">
+      <p>求人を出しても、人が集まらない。仕事の良さが、うまく伝わらない。毎月の集計に、何時間も取られてしまう。</p>
+      <p>僕の仕事は、そうした困りごとを伺うところから始まります。伝えることで解けるものは動画に、手間を減らすことで解けるものはシステムに。どちらも同じ担当がお引き受けします。</p>
+    </div>
+
+    <div class="two">
+      <a class="door" href="/video">
+        <div class="frame"><img src="/assets/img/mic.jpg" width="1280" height="800" alt="" loading="lazy"></div>
+        <h2>動画制作<span class="en">Video</span></h2>
+        <p>採用、企業紹介、YouTube、縦動画。何を伝えると状況が変わるのかを一緒に考え、企画、撮影、編集まで行います。</p>
+        <span class="link">動画制作について</span>
+      </a>
+      <a class="door" href="/ai-system">
+        <div class="frame ui"><img src="/assets/img/sys-leave.webp" width="1600" height="1003" alt="有給・残業管理システムの画面" loading="lazy"></div>
+        <h2>AIシステム開発<span class="en">AI systems</span></h2>
+        <p>お弁当の注文、有給と残業の管理、予定の共有。紙や表計算で続けてきた作業を、会社に合わせたシステムに置き換えます。</p>
+        <span class="link">AIシステム開発について</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="sec cols">
+      <div class="head"><h2>制作実績<span class="en">Works</span></h2></div>
+      <div class="text">
+        <p>これまでに手がけた動画とシステムを、一覧でご覧いただけます。</p>
+        <p>お名前を出せないお仕事は、会社が分からない形でご紹介しています。</p>
+        <p class="more"><a class="btn" href="/works">制作実績を見る</a></p>
       </div>
     </div>
   </section>
 
-  <!-- SERVICES -->
-  <section id="services">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="sec-tag">Services</span>
-        <h2>3つの専門領域で、<br>あなたの課題に応えます。</h2>
-        <p>映像制作からAIの企業導入、オーダースーツまで。一人の作り手が、一貫した品質と responsiveness で伴走します。</p>
-      </div>
-      <div class="services">
-        <div class="card reveal">
-          <div class="num">01</div>
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="M9 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></div>
-          <h3>映像制作</h3>
-          <p>映像クリエイターとして、企画・撮影・編集までワンストップ。ブランドの世界観を、動く映像で形にします。</p>
-          <ul>
-            <li>PR・ブランドムービー</li>
-            <li>SNS / 縦型ショート動画</li>
-            <li>イベント・ライブ撮影</li>
-            <li>編集・カラーグレーディング</li>
-          </ul>
-        </div>
-        <div class="card reveal">
-          <div class="num">02</div>
-          <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></div>
-          <h3>AIシステム開発</h3>
-          <p>AIシステムの開発から、企業へのAI導入・活用サポートまで。現場で「使える」仕組みづくりを支援します。</p>
-          <ul>
-            <li>業務自動化・効率化ツール</li>
-            <li>生成AIの導入・運用支援</li>
-            <li>社内向けAI研修・伴走</li>
-            <li>カスタムシステム開発</li>
-          </ul>
-        </div>
-        <div class="card reveal">
-          <div class="num">03</div>
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 3l3 4 3-4M6 7l-2 4 4 9h8l4-9-2-4M9 7l3 3 3-3"/></svg></div>
-          <h3>オーダースーツ販売</h3>
-          <p>体型と好みに合わせた一着を。生地選びから仕立てまで、特別な装いをトータルでご提案します。</p>
-          <ul>
-            <li>フルオーダー / パターンオーダー</li>
-            <li>生地・ディテールのご相談</li>
-            <li>ビジネス・フォーマル対応</li>
-            <li>採寸・フィッティング</li>
-          </ul>
-        </div>
+  <section class="sec cols" id="price">
+    <div class="head"><h2>料金の目安<span class="en">Price</span></h2></div>
+    <div>
+      <div class="rates">
+        <table class="rate">
+          <caption>動画制作</caption>
+          <thead><tr><th scope="col">内容</th><th scope="col">料金（税別）</th><th scope="col">含まれるもの</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">会社の動画 5分前後</th><td><span class="yen">150,000</span>円〜</td><td>企画、構成、編集（撮影は別）</td></tr>
+          <tr><th scope="row">撮影 4時間まで</th><td><span class="yen">30,000</span>円</td><td>カメラマン1名、カメラ1台</td></tr>
+          <tr><th scope="row">縦動画 1分前後</th><td>1本 <span class="yen">5,000〜7,000</span>円</td><td>編集</td></tr>
+          <tr><th scope="row">YouTube横動画 10分</th><td><span class="yen">30,000</span>円</td><td>編集</td></tr>
+          </tbody>
+        </table>
+        <p><a class="link" href="/video#price">動画制作の料金をすべて見る</a></p>
+        <table class="rate">
+          <caption>AIシステム開発</caption>
+          <thead><tr><th scope="col">内容</th><th scope="col">料金（税別）</th><th scope="col">含まれるもの</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">業務システム、社内アプリ</th><td>お見積もり</td><td>作業の量と人数を伺ってご案内します</td></tr>
+          </tbody>
+        </table>
+        <p><a class="link" href="/ai-system#price">AIシステム開発の費用の考え方</a></p>
       </div>
     </div>
   </section>
 
-  <!-- ABOUT -->
-  <section id="about">
-    <div class="wrap about-grid">
-      <div class="reveal">
-        <div class="sec-head" style="margin-bottom:30px">
-          <span class="sec-tag">About</span>
-          <h2>Bell-Noiseについて</h2>
-        </div>
-        <p>「Bell（鐘）」が鳴り響くように届ける表現と、「Noise」のように常識を揺らす発想。<b>Bell-Noise</b>は、その2つを掛け合わせた個人事業の屋号です。</p>
-        <p>映像という<b>表現</b>、AIという<b>技術</b>、オーダースーツという<b>仕立て</b>。一見ばらばらに見える3つの領域を、「人の魅力を最大限に引き出す」という一本の軸で繋いでいます。</p>
-        <p>小さな相談から、企業の本格的なプロジェクトまで。まずはお気軽にお問い合わせください。</p>
+  <section class="sec cols" id="flow">
+    <div class="head"><h2>進め方<span class="en">Process</span></h2></div>
+    <div>
+        <ol class="steps">
+          <li><span>お話を伺う</span><p>いま困っていること、変えたいことを伺います。動画かシステムか、決まっていなくても大丈夫です。</p></li>
+          <li><span>ご提案とお見積もり</span><p>内容、料金、納期をまとめてお渡しします。制作に入るのは、ご納得いただいてからです。</p></li>
+          <li><span>つくる</span><p>動画は構成を、システムは試せる画面を先にお見せします。途中で見ていただきながら進めます。</p></li>
+          <li><span>確認と手直し</span><p>実際に見て、使っていただき、気になるところを直します。</p></li>
+          <li><span>お渡しと、そのあと</span><p>動画は公開まで、システムは使い始めてからの調整まで、続けてご相談いただけます。</p></li>
+        </ol>
+    </div>
+  </section>
+
+  <section class="sec cols" id="profile">
+    <div class="head"><h2>プロフィール<span class="en">Profile</span></h2></div>
+    <div>
+      <div class="text">
+        <p class="sub">代表　川西 一樹</p>
+        <p>37年間、自衛隊に勤め、ヘリコプターの操縦士として約3,000時間を飛びました。最後の職場では、退職する隊員の再就職を支援し、地元の企業 約300社とやり取りをしてきました。</p>
+        <p>動画の仕事は、ある隊員から「動画の仕事がしたい」と相談を受け、自分で調べ始めたのがきっかけです。2025年6月の定年退職と同時に、ベル・ノイズを開業しました。</p>
+        <p>その後、動画のお仕事で伺っていた会社から社内の手作業について相談をいただき、システムの開発も手がけるようになりました。</p>
       </div>
-      <div class="about-visual reveal">
-        <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
-        <div class="mark">B—N<span>BELL · NOISE</span></div>
+      <div style="margin-top:44px">
+        <dl class="facts">
+          <div><dt>飛行時間</dt><dd>約3,000時間</dd></div>
+          <div><dt>資格</dt><dd>国家資格キャリアコンサルタント<br>事業用回転翼操縦士<br>航空無線通信士</dd></div>
+          <div><dt>拠点</dt><dd>栃木県宇都宮市</dd></div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- CONTACT -->
-  <section id="contact">
-    <div class="wrap contact-grid">
-      <div class="contact-info reveal">
-        <span class="sec-tag">Contact</span>
-        <h3 style="margin-top:16px">お問い合わせ</h3>
-        <p>映像・AI・オーダースーツに関するご相談、お見積もりなど、お気軽にご連絡ください。フォームまたはメールから承ります。</p>
-        <a class="mail-line" href="mailto:info@bell-noise.com">
-          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-          info@bell-noise.com
-        </a>
+  <section class="sec cols" id="other">
+    <div class="head"><h2 style="font-size:17px;font-weight:400">その他の事業</h2></div>
+    <p class="text"><a class="link" href="/order-suit">オーダースーツ</a>の採寸と販売も承っています。</p>
+  </section>
+
+
+  <section class="band" id="contact">
+    <div class="sec cols">
+      <div class="head">
+        <h2>お問い合わせ<span class="en">Contact</span></h2>
+        <p style="margin-top:28px;max-width:22em">まだ決まっていないことが多くても大丈夫です。分かる範囲でお書きください。</p>
+        <p style="margin-top:20px">メールでも承ります。<br><a class="link" href="mailto:info@bell-noise.com">info@bell-noise.com</a></p>
       </div>
       <form id="contactForm" action="/api/contact" method="POST" novalidate>
+        <fieldset>
+          <legend>ご相談の種類</legend>
+          <div class="choices">
+            <label><input type="radio" name="subject" value="動画制作">動画制作</label>
+            <label><input type="radio" name="subject" value="AIシステム開発">AIシステム開発</label>
+            <label><input type="radio" name="subject" value="オーダースーツ">オーダースーツ</label>
+            <label><input type="radio" name="subject" value="その他・まだ決まっていない" checked>その他・まだ決まっていない</label>
+          </div>
+        </fieldset>
         <div class="field">
           <label for="name">お名前</label>
-          <input type="text" id="name" name="name" placeholder="山田 太郎" required />
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-err">
+          <p class="field-err" id="name-err" hidden></p>
         </div>
         <div class="field">
           <label for="email">メールアドレス</label>
-          <input type="email" id="email" name="email" placeholder="you@example.com" required />
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="email-err">
+          <p class="field-err" id="email-err" hidden></p>
         </div>
         <div class="field">
-          <label for="subject">ご相談の種類</label>
-          <input type="text" id="subject" name="subject" placeholder="映像制作 / AI導入 / オーダースーツ など" />
+          <label for="message">ご相談の内容</label>
+          <textarea id="message" name="message" rows="6" maxlength="5000" required aria-describedby="message-err"></textarea>
+          <p class="field-err" id="message-err" hidden></p>
         </div>
-        <div class="field">
-          <label for="message">メッセージ</label>
-          <textarea id="message" name="message" rows="5" placeholder="ご相談内容をご記入ください" required></textarea>
-        </div>
-        <!-- スパム対策(ハニーポット): 通常ユーザーには見えません -->
         <div class="hp" aria-hidden="true">
-          <label for="company">会社名（入力しないでください）</label>
-          <input type="text" id="company" name="company" tabindex="-1" autocomplete="off" />
+          <label for="company">この欄は空のままにしてください</label>
+          <input id="company" name="company" type="text" tabindex="-1" autocomplete="off">
         </div>
-        <button type="submit" id="submitBtn" class="btn btn-primary">送信する
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
-        </button>
-        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        <button class="btn" id="submitBtn" type="submit"><span class="spinner" hidden></span><span id="submitText">送信する</span></button>
+        <p class="form-status" id="formStatus" role="status"></p>
+        <p class="note" style="margin-top:0">いただいた情報は、お問い合わせへのお返事のために使います。</p>
       </form>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap foot">
-    <a href="#top" class="brand"><span class="dot"></span>BELL-NOISE</a>
-    <small>© <span id="yr"></span> Bell-Noise. 映像制作 / AIシステム開発 / オーダースーツ販売</small>
+  <div class="foot">
+    <p>Bell-Noise（ベル・ノイズ）<br>栃木県宇都宮市<br><a class="link" href="mailto:info@bell-noise.com">info@bell-noise.com</a></p>
+    <nav aria-label="フッターメニュー">
+      <a href="/video">動画制作</a>
+      <a href="/ai-system">AIシステム開発</a>
+      <a href="/works">制作実績</a>
+      <a href="/#price">料金</a>
+      <a href="/#profile">プロフィール</a>
+      <a href="/#contact">お問い合わせ</a>
+      <a href="/order-suit">オーダースーツ</a>
+    </nav>
+    <small>© 2026 Bell-Noise</small>
   </div>
 </footer>
-
-<script>
-  // year
-  document.getElementById('yr').textContent = new Date().getFullYear();
-
-  // header scroll
-  const hd = document.getElementById('hd');
-  addEventListener('scroll', () => hd.classList.toggle('scrolled', scrollY > 20));
-
-  // mobile menu
-  const burger = document.getElementById('burger'), menu = document.getElementById('menu');
-  burger.addEventListener('click', () => menu.classList.toggle('open'));
-  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
-
-  // card glow follow
-  document.querySelectorAll('.card').forEach(c => {
-    c.addEventListener('mousemove', e => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
-  });
-
-  // reveal on scroll
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
-  }, { threshold:.14 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-  // contact form -> Vercel API (/api/contact) で Web 送信
-  const form = document.getElementById('contactForm');
-  const statusEl = document.getElementById('formStatus');
-  const submitBtn = document.getElementById('submitBtn');
-
-  function setStatus(msg, type) {
-    statusEl.textContent = msg;
-    statusEl.className = 'form-status' + (type ? ' ' + type : '');
-  }
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = new FormData(form);
-    const name = (f.get('name') || '').toString().trim();
-    const email = (f.get('email') || '').toString().trim();
-    const message = (f.get('message') || '').toString().trim();
-
-    if (!name || !email || !message) {
-      setStatus('お名前・メールアドレス・メッセージをご記入ください。', 'err');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setStatus('メールアドレスの形式をご確認ください。', 'err');
-      return;
-    }
-
-    submitBtn.disabled = true;
-    setStatus('送信中…', '');
-
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name, email, message,
-          subject: (f.get('subject') || '').toString().trim(),
-          company: (f.get('company') || '').toString().trim()
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        form.reset();
-        setStatus('送信しました。お問い合わせありがとうございます。折り返しご連絡いたします。', 'ok');
-      } else {
-        setStatus(data.error || '送信に失敗しました。時間をおいて再度お試しください。', 'err');
-      }
-    } catch (err) {
-      setStatus('通信エラーが発生しました。電波状況をご確認のうえ再度お試しください。', 'err');
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
-</script>
+<script src="/assets/main.js" defer></script>
 </body>
 </html>
